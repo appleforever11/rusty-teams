@@ -20,7 +20,9 @@ const SEARCH_MIN_VISIBLE_WIDTH: f32 = 36.;
 const SEARCH_HEIGHT: f32 = 32.;
 const SEARCH_GAP: f32 = 8.;
 const SHORTCUT_MIN_WIDTH: f32 = 200.;
-const SHORTCUT_HINT: &str = "Ctrl K";
+fn search_shortcut_hint() -> String {
+    super::shortcuts::keys_for_label("Search and switch chats").unwrap_or_default()
+}
 const APP_ICON_SIZE: f32 = 18.;
 /// Frame of one macOS traffic light button (14 x 14 since macOS 26).
 const TRAFFIC_LIGHT_SIZE: f32 = 14.;
@@ -241,7 +243,7 @@ fn search_box(
                     .rounded(px(4.))
                     .bg(theme::surface_raised())
                     .text_size(px(11.))
-                    .child(SHORTCUT_HINT),
+                    .child(search_shortcut_hint()),
             )
         })
         .on_click(move |event, window, cx| on_search(event, window, cx))
@@ -441,6 +443,19 @@ mod tests {
             .expect("update button rendered");
         window_cx.simulate_click(update.center(), Modifiers::default());
         assert_eq!(restarts.get(), 1);
+    }
+
+    #[test]
+    fn search_hint_uses_the_platform_binding() {
+        let keys = if cfg!(target_os = "macos") {
+            "cmd-k"
+        } else {
+            "ctrl-k"
+        };
+        assert_eq!(
+            super::search_shortcut_hint(),
+            crate::views::shortcuts::display_keys(keys)
+        );
     }
 
     #[test]
