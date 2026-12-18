@@ -355,7 +355,7 @@ impl Render for QuickViewPane {
             .min_w_0()
             .h_full()
             .rounded(px(10.))
-            .bg(theme::surface())
+            .bg(crate::active_appearance::panel(cx, theme::surface(), 0.50))
             .overflow_hidden()
             .child(self.header(view, rows.len()))
             .child(div().w_full().h(px(1.)).flex_none().bg(theme::border()))

@@ -578,7 +578,7 @@ impl Render for PrejoinView {
             .items_center()
             .justify_center()
             .rounded(px(10.))
-            .bg(theme::surface())
+            .bg(crate::active_appearance::panel(cx, theme::surface(), 0.64))
             .overflow_hidden()
             .child(
                 v_flex()

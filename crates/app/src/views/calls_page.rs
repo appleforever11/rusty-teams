@@ -696,7 +696,7 @@ impl Render for CallsPage {
             .min_w_0()
             .h_full()
             .rounded(px(10.))
-            .bg(theme::surface())
+            .bg(crate::active_appearance::panel(cx, theme::surface(), 0.54))
             .overflow_hidden()
             .child(
                 h_flex()

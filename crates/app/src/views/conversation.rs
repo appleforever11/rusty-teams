@@ -1819,7 +1819,7 @@ const HEADER_DIVIDER_HEIGHT: f32 = 20.;
 
 impl Render for ConversationView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let background = theme::surface();
+        let background = crate::active_appearance::panel(cx, theme::surface(), 0.10);
         let mut root = v_flex()
             .when(!self.pinned, |root| {
                 root.debug_selector(|| "shell/islands/main".into())
@@ -2143,13 +2143,6 @@ impl Render for ConversationView {
                     .relative()
                     .flex_1()
                     .min_h_0()
-                    .children(crate::active_appearance::wallpaper(cx).map(|photo| {
-                        div()
-                            .absolute()
-                            .inset_0()
-                            .overflow_hidden()
-                            .child(img(photo).size_full().object_fit(ObjectFit::Cover))
-                    }))
                     .child(record_bounds(&self.timeline_bounds, timeline_top_inset))
                     .on_scroll_wheel(cx.listener(|this, _, _, cx| {
                         this.close_reaction_details(cx);

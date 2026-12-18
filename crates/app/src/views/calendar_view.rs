@@ -1385,7 +1385,7 @@ impl Render for CalendarView {
             .min_w_0()
             .h_full()
             .rounded(px(10.))
-            .bg(theme::surface())
+            .bg(crate::active_appearance::panel(cx, theme::surface(), 0.64))
             .overflow_hidden()
             .when(show_picker, |row| {
                 row.child(calendar_picker::render(&self.state, cx))

@@ -321,7 +321,7 @@ impl Render for ManageTeamPage {
             .min_w_0()
             .h_full()
             .rounded(px(10.))
-            .bg(theme::surface())
+            .bg(crate::active_appearance::panel(cx, theme::surface(), 0.56))
             .overflow_hidden()
             .child(self.header(&manage_team.team_id, &manage_team.team_name, directory, cx))
             .child(div().w_full().h(px(1.)).flex_none().bg(theme::border()))

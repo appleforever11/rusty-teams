@@ -122,11 +122,42 @@ fn read_wallpaper() -> Option<std::sync::Arc<Image>> {
     )))
 }
 
-pub fn wallpaper(cx: &App) -> Option<std::sync::Arc<Image>> {
+pub fn wallpaper(cx: &App) -> Option<&std::sync::Arc<Image>> {
     if theme::shade() == theme::Shade::HighContrast || theme::scheme().id != "custom-ribbon" {
         return None;
     }
-    cx.try_global::<RibbonWallpaper>()?.0.clone()
+    cx.try_global::<RibbonWallpaper>()?.0.as_ref()
+}
+
+/// One cover image per window keeps the ribbons aligned across resizable panes.
+pub fn wallpaper_layer(cx: &App) -> Option<Div> {
+    wallpaper(cx).map(|photo| {
+        div()
+            .absolute()
+            .inset_0()
+            .overflow_hidden()
+            .child(img(photo.clone()).size_full().object_fit(ObjectFit::Cover))
+    })
+}
+
+/// Keep the stock opaque surface whenever there is no wallpaper, including high contrast.
+pub fn panel(cx: &App, base: Hsla, opacity: f32) -> Hsla {
+    if wallpaper(cx).is_some() {
+        base.opacity(opacity)
+    } else {
+        base
+    }
+}
+
+/// A fine inner rim catches the light without changing measured text or hit boxes.
+pub fn glass_shadows() -> Vec<BoxShadow> {
+    vec![
+        BoxShadow::new(px(0.), px(0.), theme::accent_text().opacity(0.23))
+            .spread_radius(px(1.))
+            .inset(),
+        BoxShadow::new(px(0.), px(1.), white().opacity(0.13)).inset(),
+        BoxShadow::new(px(0.), px(3.), black().opacity(0.17)).blur_radius(px(9.)),
+    ]
 }
 
 /// Follows the theme files for as long as the app runs, so saving one restyles Rusty Teams
@@ -227,6 +258,39 @@ mod tests {
         THEME_STATE
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    #[gpui_kit::test]
+    fn ribbon_glass_requires_a_wallpaper_and_respects_high_contrast(cx: &mut TestAppContext) {
+        let _theme_state = theme_state();
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            let source = theme::custom::ThemeSource {
+                id: "custom-ribbon".into(),
+                name: "Ribbon".into(),
+                theme: theme::custom::ThemeSpec::parse("background = '#111'\nforeground = '#fff'")
+                    .unwrap(),
+            };
+            theme::custom::apply_sources(vec![source]);
+            theme::set_thread_scheme(Some("custom-ribbon"));
+            theme::set_thread_shade(Some(Shade::Dark));
+            let base = theme::surface();
+            assert_eq!(super::panel(cx, base, 0.5), base);
+            cx.set_global(super::RibbonWallpaper(Some(std::sync::Arc::new(
+                gpui_kit::Image::from_bytes(gpui_kit::ImageFormat::Png, vec![]),
+            ))));
+            assert!(super::wallpaper_layer(cx).is_some());
+            assert_eq!(super::panel(cx, base, 0.5), base.opacity(0.5));
+            theme::set_thread_shade(Some(Shade::HighContrast));
+            assert!(super::wallpaper_layer(cx).is_none());
+            assert_eq!(super::panel(cx, base, 0.5), base);
+            theme::set_thread_shade(Some(Shade::Dark));
+            theme::set_thread_scheme(Some("teams"));
+            assert!(super::wallpaper_layer(cx).is_none());
+            theme::set_thread_scheme(None);
+            theme::set_thread_shade(None);
+            theme::custom::apply_sources(vec![]);
+        });
     }
 
     #[gpui_kit::test]

@@ -364,7 +364,7 @@ impl ConversationView {
                         .debug_selector(|| CHANNEL_DETAILS_TAG.into())
                         .w(px(PANE_WIDTH))
                         .h_full()
-                        .bg(theme::surface())
+                        .bg(crate::active_appearance::panel(cx, theme::surface(), 0.54))
                         .child(
                             h_flex()
                                 .h(px(HEADER_HEIGHT))

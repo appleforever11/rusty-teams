@@ -420,11 +420,22 @@ fn bubble(
     let scheduled = matches!(row.delivery, Delivery::Scheduled(_));
     element = element
         .when(!scheduled && jumbo.is_none(), |bubble| {
-            bubble.bg(if own && !failed {
+            let base = if own && !failed {
                 theme::bubble_own()
             } else {
                 theme::bubble_other()
-            })
+            };
+            if failed || crate::active_appearance::wallpaper(cx).is_none() {
+                return bubble.bg(base);
+            }
+            let highlight = base.blend(theme::accent_text().opacity(if own { 0.16 } else { 0.09 }));
+            bubble
+                .bg(linear_gradient(
+                    148.,
+                    linear_color_stop(highlight.opacity(0.84), 0.),
+                    linear_color_stop(base.opacity(0.65), 1.),
+                ))
+                .shadow(crate::active_appearance::glass_shadows())
         })
         .when(failed, |bubble| {
             bubble.border_1().border_color(theme::red())

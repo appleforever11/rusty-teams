@@ -243,6 +243,10 @@ impl ConversationView {
         let mut header = h_flex()
             .w_full()
             .h(px(HEADER_HEIGHT))
+            .when(
+                crate::active_appearance::wallpaper(cx).is_some(),
+                |header| header.bg(theme::surface().opacity(0.40)),
+            )
             .flex_none()
             .px(px(HEADER_PADDING))
             .gap(px(HEADER_GAP))

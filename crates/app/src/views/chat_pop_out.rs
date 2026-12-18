@@ -73,6 +73,7 @@ impl Render for ChatPopOutView {
             .p(px(ISLAND_GAP))
             .bg(theme::background())
             .window_corners(window, cx)
+            .children(crate::active_appearance::wallpaper_layer(cx))
             .child(hosted_conversation(self.conversation.clone(), cx))
             .child(self.image_viewer.clone())
     }

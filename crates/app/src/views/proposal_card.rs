@@ -640,7 +640,14 @@ pub fn render(
         .p(px(CARD_PADDING))
         .gap(px(CARD_GAP))
         .rounded(px(CARD_RADIUS))
-        .bg(theme::row_hover())
+        .bg(crate::active_appearance::panel(
+            cx,
+            theme::row_hover(),
+            0.68,
+        ))
+        .when(crate::active_appearance::wallpaper(cx).is_some(), |card| {
+            card.shadow(crate::active_appearance::glass_shadows())
+        })
         .debug_selector(|| PROPOSAL_CARD.into())
         .child(header.flex_none())
         .children(quote.map(|quote| quote.flex_none()))

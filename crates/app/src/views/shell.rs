@@ -1847,6 +1847,7 @@ impl Render for AppShell {
             .window_corners(window, cx)
             .text_color(theme::text())
             .text_size(px(14.))
+            .children(crate::active_appearance::wallpaper_layer(cx))
             .child(crate::frame_log::probe("first"))
             .child(user_activity::input_probe(self.user_input.clone()))
             .child(app_ui_kit::long_press::long_press_right_click())

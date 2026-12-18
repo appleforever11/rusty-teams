@@ -201,6 +201,7 @@ fn outside_caption(control: AnyElement) -> Div {
 }
 
 fn search_box(
+    cx: &App,
     span: SearchSpan,
     on_search: Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>,
 ) -> impl IntoElement {
@@ -218,7 +219,7 @@ fn search_box(
         .items_center()
         .overflow_hidden()
         .rounded(px(6.))
-        .bg(theme::surface())
+        .bg(crate::active_appearance::panel(cx, theme::surface(), 0.66))
         .cursor_pointer()
         .text_size(px(12.))
         .text_color(theme::text_muted())
@@ -326,7 +327,11 @@ impl RenderOnce for TitleBarRow {
             .on_close_window(move |event, window, cx| on_close(event, window, cx))
             .h(px(TITLE_BAR_HEIGHT))
             .border_b_0()
-            .bg(theme::background())
+            .bg(crate::active_appearance::panel(
+                cx,
+                theme::background(),
+                0.42,
+            ))
             .child(row);
         let on_search = self.on_search;
         div()
@@ -335,7 +340,7 @@ impl RenderOnce for TitleBarRow {
             .flex_none()
             .w_full()
             .child(bar)
-            .children(span.map(|span| search_box(span, on_search)))
+            .children(span.map(|span| search_box(cx, span, on_search)))
     }
 }
 

@@ -2453,7 +2453,7 @@ impl Render for SidebarView {
             .w_full()
             .h_full()
             .flex_none()
-            .bg(theme::surface())
+            .bg(crate::active_appearance::panel(cx, theme::surface(), 0.48))
             .rounded(px(10.))
             .overflow_hidden()
             .children(header)

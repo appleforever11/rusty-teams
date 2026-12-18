@@ -292,6 +292,9 @@ impl Render for RailView {
         v_flex()
             .debug_selector(|| "shell/islands/rail".into())
             .w(px(RAIL_WIDTH))
+            .when(crate::active_appearance::wallpaper(cx).is_some(), |rail| {
+                rail.bg(theme::background().opacity(0.28))
+            })
             .h_full()
             .flex_none()
             .items_center()

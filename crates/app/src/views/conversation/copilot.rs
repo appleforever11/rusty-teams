@@ -351,7 +351,7 @@ impl ConversationView {
                         .h_full()
                         .rounded(px(ISLAND_RADIUS))
                         .overflow_hidden()
-                        .bg(theme::surface())
+                        .bg(crate::active_appearance::panel(cx, theme::surface(), 0.54))
                         .child(
                             h_flex()
                                 .h(px(HEADER_HEIGHT))

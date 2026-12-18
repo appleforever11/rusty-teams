@@ -941,7 +941,14 @@ impl Render for Composer {
                             .relative()
                             .w_full()
                             .rounded(px(12.))
-                            .bg(theme::surface_raised())
+                            .bg(crate::active_appearance::panel(
+                                cx,
+                                theme::surface_raised(),
+                                0.68,
+                            ))
+                            .when(crate::active_appearance::wallpaper(cx).is_some(), |input| {
+                                input.shadow(crate::active_appearance::glass_shadows())
+                            })
                             .border_1()
                             .border_color(if focused {
                                 theme::accent()
