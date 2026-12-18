@@ -31,7 +31,11 @@ const THEME_FILE_SETTLE: Duration = Duration::from_millis(150);
 pub fn install(store: &Store, cx: &mut App) {
     // Before the settings load: the saved scheme may be a custom one.
     theme::custom::apply_sources(theme::custom::read_sources());
-    let settings = appearance::load(store);
+    let mut settings = appearance::load(store);
+    if let Some(ribbon) = theme::scheme_by_id("custom-ribbon") {
+        settings.color_scheme = ribbon;
+        settings.pending_scheme = None;
+    }
     let system = system_theme(cx.window_appearance());
     theme::activate_scheme(settings.color_scheme);
     theme::set_active_shade(settings.theme.shade(system));
@@ -96,6 +100,35 @@ fn apply_theme_files(sources: Vec<theme::custom::ThemeSource>, cx: &mut App) {
     restyle(cx);
 }
 
+struct RibbonWallpaper(Option<std::sync::Arc<Image>>);
+impl Global for RibbonWallpaper {}
+
+fn read_wallpaper() -> Option<std::sync::Arc<Image>> {
+    let path = theme::custom::themes_dir()?.join("ribbon.png");
+    let info = path.symlink_metadata().ok()?;
+    if !info.is_file() || info.len() > 24 * 1024 * 1024 {
+        return None;
+    }
+    let bytes = std::fs::read(path).ok()?;
+    let reader =
+        image::ImageReader::with_format(std::io::Cursor::new(&bytes), image::ImageFormat::Png);
+    let (w, h) = reader.into_dimensions().ok()?;
+    if w == 0 || h == 0 || w > 4096 || h > 4096 {
+        return None;
+    }
+    Some(std::sync::Arc::new(Image::from_bytes(
+        ImageFormat::Png,
+        bytes,
+    )))
+}
+
+pub fn wallpaper(cx: &App) -> Option<std::sync::Arc<Image>> {
+    if theme::shade() == theme::Shade::HighContrast || theme::scheme().id != "custom-ribbon" {
+        return None;
+    }
+    cx.try_global::<RibbonWallpaper>()?.0.clone()
+}
+
 /// Follows the theme files for as long as the app runs, so saving one restyles Rusty Teams
 /// without a restart.
 pub fn watch_theme_files(cx: &mut App) {
@@ -103,10 +136,14 @@ pub fn watch_theme_files(cx: &mut App) {
         let mut watcher = theme::watch::ThemeWatcher::new();
         loop {
             watcher.retarget(theme::custom::watch_targets());
-            let sources = cx
-                .background_spawn(async { theme::custom::read_sources() })
+            let (sources, wallpaper) = cx
+                .background_spawn(async { (theme::custom::read_sources(), read_wallpaper()) })
                 .await;
-            cx.update(|cx| apply_theme_files(sources, cx));
+            cx.update(|cx| {
+                cx.set_global(RibbonWallpaper(wallpaper));
+                apply_theme_files(sources, cx);
+                cx.refresh_windows();
+            });
             if !watcher.changed().await {
                 break;
             }

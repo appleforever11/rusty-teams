@@ -201,13 +201,18 @@ fn main() {
         }
         _ => {}
     }
-    let arguments = match parse_arguments(std::env::args().skip(1)) {
+    let mut arguments = match parse_arguments(std::env::args().skip(1)) {
         Ok(arguments) => arguments,
         Err(error) => {
             eprintln!("{error}");
             std::process::exit(2);
         }
     };
+    // Keep the development build on its own named profile, even after relaunch.
+    arguments.account = Some("ribbon-dev".into());
+    if std::env::var_os("RUSTY_TEAMS_DEV_SIGN_IN").as_deref() != Some(std::ffi::OsStr::new("1")) {
+        arguments.demo = true;
+    }
     if let Some(account) = &arguments.account
         && let Err(error) = store::account::select(account)
     {
